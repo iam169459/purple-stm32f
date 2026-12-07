@@ -110,8 +110,8 @@ release-artifacts: all ledtest pinprobe allpins uartblink fresh
 	cp $(BUILD)/$(TARGET).bin ../release/$(TARGET)-$(BOARD).bin
 	cp $(BUILD)/$(TARGET).hex ../release/$(TARGET)-$(BOARD).hex
 	cp $(BUILD)/$(TARGET).elf ../release/$(TARGET)-$(BOARD).elf
-	cp $(BUILD)/ledtest.bin ../release/ledtest-$(BOARD).bin
-	cp $(BUILD)/pinprobe.bin ../release/pinprobe-$(BOARD).bin
-	cp $(BUILD)/allpins.bin ../release/allpins-$(BOARD).bin
-	cp $(BUILD)/uartblink.bin ../release/uartblink-$(BOARD).bin
-	cp $(BUILD)/fresh.bin ../release/fresh-$(BOARD).bin
+	cp $(BUILD)/ledtest.bin ../release/diagnostics/ledtest-$(BOARD).bin
+	cp $(BUILD)/pinprobe.bin ../release/diagnostics/pinprobe-$(BOARD).bin
+	cp $(BUILD)/allpins.bin ../release/diagnostics/allpins-$(BOARD).bin
+	cp $(BUILD)/uartblink.bin ../release/diagnostics/uartblink-$(BOARD).bin
+	cp $(BUILD)/fresh.bin ../release/diagnostics/fresh-$(BOARD).bin

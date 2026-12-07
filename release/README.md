@@ -15,19 +15,23 @@ outside the chip's SRAM) - dark LED, dark display, nothing runs.
 
 ## Files per board
 
-- `purple-<board>.bin` - raw flash image: `dfu-util -a 0 -D purple-<board>.bin`
-  or `st-flash write purple-<board>.bin 0x8000000`
+- `purple-<board>.bin` - **the firmware**. Raw flash image:
+  `dfu-util -a 0 -D purple-<board>.bin --dfuse-address 0x08000000`
 - `purple-<board>.hex` - Intel HEX for alternate flashers
 - `purple-<board>.elf` - ELF with symbols for debugging
-- `ledtest-<board>.bin` - minimal PC13 blink test (see docs/TROUBLESHOOTING.md)
-- `pinprobe-<board>.bin` - toggles PC13 + PB2 (display BL) + PB0/PB1/PA4/PA0;
+
+Everything else lives in `diagnostics/` and is only for hardware debugging
+(see docs/TROUBLESHOOTING.md):
+
+- `diagnostics/ledtest-<board>.bin` - minimal PC13 blink test
+- `diagnostics/pinprobe-<board>.bin` - toggles PC13 + PB2 (display BL) + PB0/PB1/PA4/PA0;
   if the display backlight wire flickers, the CPU is provably running
-- `allpins-<board>.bin` - last-resort bring-up firmware: toggles every GPIO
-  pin of ports A/B/C (except SWD) with no PLL/interrupts (see docs/TROUBLESHOOTING.md)
-- `uartblink-<board>.bin` - allpins + continuous `PURPLE` lines on USART2 PA2
+- `diagnostics/allpins-<board>.bin` - last-resort bring-up firmware: toggles every GPIO
+  pin of ports A/B/C (except SWD) with no PLL/interrupts
+- `diagnostics/uartblink-<board>.bin` - allpins + continuous `PURPLE` lines on USART2 PA2
   at 115200 8N1: proves execution through a serial terminal
-- `fresh-<board>.bin` - from-scratch bring-up firmware: 3 PC13 boot blinks,
-  then the display cycles red/green/blue/white forever (see docs/TROUBLESHOOTING.md)
+- `diagnostics/fresh-<board>.bin` - from-scratch bring-up firmware: 3 PC13 boot blinks,
+  then the display cycles red/green/blue/white forever
 
 Apps: FILES, GPIO, DINO, SNAKE, PONG, TEST (hardware self-test), ABOUT.
 Built-in games run without an SD card; `.dfp` plugins run from SD.
