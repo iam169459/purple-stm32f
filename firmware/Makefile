@@ -62,3 +62,9 @@ $(BUILD)/ledtest.bin: ledtest/ledtest.c src/startup.c linker/stm32f411.ld
 
 clean:
 	rm -rf $(BUILD)
+
+dfu: $(BUILD)/$(TARGET).bin
+	dfu-util -a 0 -D $(BUILD)/$(TARGET).bin
+
+dfu-ledtest: $(BUILD)/ledtest.bin
+	dfu-util -a 0 -D $(BUILD)/ledtest.bin

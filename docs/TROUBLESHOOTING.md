@@ -1,0 +1,77 @@
+# Troubleshooting: board appears dead / LED not blinking
+
+Symptom: after DFU flashing, the PC13 status LED does not blink (neither the
+3-blink boot burst nor the `ledtest.bin` heartbeat), display dark, backlight
+dark. Work through this list in order.
+
+## 0. Verify power
+
+- With USB plugged in, is the board's always-on PWR LED lit (red/green)?
+- PWR LED dark = bad cable (charge-only), bad port, or no power. Try another
+  cable/port first. Nothing else matters until this LED is on.
+
+## 1. Verify DFU mode is entered correctly
+
+1. Set BOOT0 jumper to **1** (toward VDD side).
+2. Press RESET (or unplug/replug USB).
+3. Run:
+
+       dfu-util -l
+
+Expected output contains:
+
+    Found DFU: [0483:df11] ver=2200, dev=0x0411, ...
+    alt=0, @Internal Flash /0x08000000/04*016Ka,242*01Kg
+    alt=1, @Option Bytes ...
+    alt=2, ... (system memory on some bootloader versions)
+
+- **Nothing listed** on Windows: install a WinUSB driver for the DFU device
+  with [Zadig](https://zadig.akeo.ie/) (Options > List All Devices, pick
+  "STM32 BOOTLOADER", driver WinUSB, Replace).
+- **Nothing listed** on Linux: run with `sudo` or add a udev rule
+  (`SUBSYSTEM=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="df11", MODE="0666"`).
+- Board not in DFU at all: BOOT0 must be **1 before** RESET, not after.
+
+## 2. Verify the download actually lands
+
+    dfu-util -a 0 -D ledtest.bin -v
+
+Expect `File contains 484 bytes` and `Download to device ... done`, with no
+error lines. Then:
+
+1. Put BOOT0 back to **0**.
+2. Press RESET (a full unplug/replug is even safer).
+
+- If you flashed while BOOT0 stayed at 1, the ROM bootloader runs again after
+  reset and the app never starts - this looks exactly like a dead board.
+- If `dfu-util` selected the wrong alt interface (`-a 1` or higher), the write
+  went to option/system memory instead of flash. Always `-a 0`.
+
+## 3. ledtest.bin decision tree
+
+`make ledtest` builds a 484-byte firmware that only toggles PC13 with a
+busy-wait loop (no clock, interrupt, or display code - nothing that can hang).
+
+| Result | Meaning | Next step |
+|---|---|---|
+| LED blinks ~2 Hz | flashing works, board works | re-flash latest `release/purple.bin` |
+| LED dark, steps 0-2 all pass | status LED is not on PC13 on this board, or board fault | report board name/revision printed on the PCB |
+| `dfu-util` sees no device | DFU mode / driver / cable issue | step 1 |
+
+## 4. Verify the files you downloaded
+
+sha256 checksums of the release artifacts are in `release/README.md`.
+A truncated or HTML-instead-of-binary download will not run.
+
+## 5. Read protection (rare)
+
+If the board was previously locked with RDP, DFU shows the device but flash
+reads/writes fail. `dfu-util` will error during download. Unlock requires an
+ST-Link (`STM32_Programmer_CLI -c port=swd -rdu`) - with DFU alone this cannot
+be fixed from the firmware side.
+
+## 6. Wrong MCU variant
+
+This firmware targets the **STM32F411CEU6** (Cortex-M4). If the silkscreen on
+your board says F103C8/C6 (Blue Pill) or anything else, the binary will not
+run on it - report the exact marking on the largest chip.

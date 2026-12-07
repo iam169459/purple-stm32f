@@ -39,6 +39,8 @@ cc -std=c11 -I. -Itools/preview tools/preview.c engine/gui.c engine/ui.c \
 cd tools/preview && ./preview
 ```
 
+Full bring-up debugging: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
+
 ## LED blink test (isolate flash vs hardware)
 
 If the board seems dead after flashing, build and flash the minimal test
