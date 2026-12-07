@@ -1,6 +1,7 @@
 #include "files.h"
 #include "../engine/app.h"
 #include "../engine/gui.h"
+#include "../engine/ui.h"
 #include "../engine/kernel.h"
 #include "../engine/storage.h"
 #include "../engine/pluginvm.h"
@@ -36,7 +37,7 @@ static void draw(void) {
     if (g_sel < g_scroll) g_scroll = g_sel;
     if (g_sel >= g_scroll + 9) g_scroll = g_sel - 8;
     for (int i = g_scroll; i < g_count && i < g_scroll + 9; i++) {
-        int y = 18 + (i - g_scroll) * 15;
+        int y = 16 + (i - g_scroll) * 15;
         char line[24];
         unsigned o = 0;
         if (g_entries[i].attr & 0x10) line[o++] = '[';
@@ -44,9 +45,15 @@ static void draw(void) {
         while (*n && o < 22) line[o++] = *n++;
         if (g_entries[i].attr & 0x10 && o < 23) line[o++] = ']';
         line[o] = 0;
-        if (i == g_sel) gui_text_inv(4, y, line);
-        else gui_text(4, y, line);
+        if (i == g_sel) {
+            gui_fill_round_rect(1, y - 2, GUI_W - 8, y + 11);
+            gui_text_c(4, y, line, 0);
+        } else {
+            gui_text(4, y, line);
+        }
     }
+    gui_scrollbar(GUI_W - 3, 14, 9 * 15, g_count, 9, g_scroll);
+    ui_hintbar("OK:OPEN");
 }
 
 static void vm_text(int x, int y, const char* s) { gui_text(x, y, s); }

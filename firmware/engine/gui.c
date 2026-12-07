@@ -21,22 +21,28 @@ void gui_pixel(int x, int y, int on) {
     g_dirty = 1;
 }
 
-void gui_hline(int x0, int x1, int y) {
+void gui_hline_c(int x0, int x1, int y, int on) {
     if (x0 > x1) { int t = x0; x0 = x1; x1 = t; }
-    for (int x = x0; x <= x1; x++) gui_pixel(x, y, 1);
+    for (int x = x0; x <= x1; x++) gui_pixel(x, y, on);
 }
 
-void gui_vline(int x, int y0, int y1) {
+void gui_hline(int x0, int x1, int y) { gui_hline_c(x0, x1, y, 1); }
+
+void gui_vline_c(int x, int y0, int y1, int on) {
     if (y0 > y1) { int t = y0; y0 = y1; y1 = t; }
-    for (int y = y0; y <= y1; y++) gui_pixel(x, y, 1);
+    for (int y = y0; y <= y1; y++) gui_pixel(x, y, on);
 }
 
-void gui_rect(int x0, int y0, int x1, int y1) {
-    gui_hline(x0, x1, y0);
-    gui_hline(x0, x1, y1);
-    gui_vline(x0, y0, y1);
-    gui_vline(x1, y0, y1);
+void gui_vline(int x, int y0, int y1) { gui_vline_c(x, y0, y1, 1); }
+
+void gui_rect_c(int x0, int y0, int x1, int y1, int on) {
+    gui_hline_c(x0, x1, y0, on);
+    gui_hline_c(x0, x1, y1, on);
+    gui_vline_c(x0, y0, y1, on);
+    gui_vline_c(x1, y0, y1, on);
 }
+
+void gui_rect(int x0, int y0, int x1, int y1) { gui_rect_c(x0, y0, x1, y1, 1); }
 
 void gui_line(int x0, int y0, int x1, int y1) {
     int dx = x1 > x0 ? x1 - x0 : x0 - x1;
@@ -53,28 +59,86 @@ void gui_line(int x0, int y0, int x1, int y1) {
     }
 }
 
-void gui_fill_rect(int x0, int y0, int x1, int y1) {
-    for (int y = y0; y <= y1; y++)
-        for (int x = x0; x <= x1; x++)
-            gui_pixel(x, y, 1);
+void gui_round_rect_c(int x0, int y0, int x1, int y1, int on) {
+    gui_hline_c(x0 + 1, x1 - 1, y0, on);
+    gui_hline_c(x0 + 1, x1 - 1, y1, on);
+    gui_vline_c(x0, y0 + 1, y1 - 1, on);
+    gui_vline_c(x1, y0 + 1, y1 - 1, on);
 }
 
-void gui_text(int x, int y, const char* s) {
+void gui_round_rect(int x0, int y0, int x1, int y1) { gui_round_rect_c(x0, y0, x1, y1, 1); }
+
+void gui_fill_rect_c(int x0, int y0, int x1, int y1, int on) {
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++)
+            gui_pixel(x, y, on);
+}
+
+void gui_fill_rect(int x0, int y0, int x1, int y1) { gui_fill_rect_c(x0, y0, x1, y1, 1); }
+
+void gui_fill_round_rect_c(int x0, int y0, int x1, int y1, int on) {
+    gui_fill_rect_c(x0 + 1, y0, x1 - 1, y1, on);
+    gui_fill_rect_c(x0, y0 + 1, x1, y1 - 1, on);
+}
+
+void gui_fill_round_rect(int x0, int y0, int x1, int y1) { gui_fill_round_rect_c(x0, y0, x1, y1, 1); }
+
+void gui_invert_rect(int x0, int y0, int x1, int y1) {
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+            if (x < 0 || x >= GUI_W || y < 0 || y >= GUI_H) continue;
+            uint8_t* p = &g_fb[(uint32_t)y * (GUI_W / 8) + (x >> 3)];
+            *p ^= (uint8_t)(0x80 >> (x & 7));
+        }
+    g_dirty = 1;
+}
+
+void gui_draw_bitmap(int x, int y, int w, int h, const uint8_t* bmp, int invert) {
+    for (int yy = 0; yy < h; yy++) {
+        const uint8_t* col = bmp + (yy >> 3) * w;
+        for (int xx = 0; xx < w; xx++) {
+            int on = (col[xx] >> (yy & 7)) & 1;
+            gui_pixel(x + xx, y + yy, on ^ (invert ? 1 : 0));
+        }
+    }
+}
+
+void gui_scrollbar(int x, int y, int h, int items, int visible, int offset) {
+    if (items <= visible) return;
+    gui_vline(x, y, y + h - 1);
+    int thumb = (h * visible) / items;
+    if (thumb < 6) thumb = 6;
+    if (thumb > h) thumb = h;
+    int range = h - thumb;
+    int max_off = items - visible;
+    int top = y + (max_off > 0 ? (range * offset) / max_off : 0);
+    gui_fill_rect(x, top, x, top + thumb - 1);
+}
+
+void gui_text_c(int x, int y, const char* s, int on) {
     while (*s) {
         char c = *s++;
         if (c < 32 || c > 126) c = '?';
         const uint8_t* g = font6x8[c - 32];
         for (int cx = 0; cx < 6; cx++) {
             uint8_t bits = g[cx];
-            for (int cy = 0; cy < 8; cy++) gui_pixel(x + cx, y + cy, (bits >> cy) & 1);
+            for (int cy = 0; cy < 8; cy++) gui_pixel(x + cx, y + cy, ((bits >> cy) & 1) ? on : !on);
         }
         x += 6;
     }
 }
 
+void gui_text(int x, int y, const char* s) {
+    gui_text_c(x, y, s, 1);
+}
+
 void gui_text_inv(int x, int y, const char* s) {
     int w = gui_text_width(s);
     gui_fill_rect(x, y, x + w - 1, y + 7);
+    gui_text_c(x, y, s, 0);
+}
+
+void gui_text_scaled(int x, int y, const char* s, int scale) {
     while (*s) {
         char c = *s++;
         if (c < 32 || c > 126) c = '?';
@@ -82,11 +146,13 @@ void gui_text_inv(int x, int y, const char* s) {
         for (int cx = 0; cx < 6; cx++) {
             uint8_t bits = g[cx];
             for (int cy = 0; cy < 8; cy++) {
-                int on = (bits >> cy) & 1;
-                gui_pixel(x + cx, y + cy, !on);
+                if ((bits >> cy) & 1) {
+                    gui_fill_rect(x + cx * scale, y + cy * scale,
+                                  x + cx * scale + scale - 1, y + cy * scale + scale - 1);
+                }
             }
         }
-        x += 6;
+        x += 6 * scale;
     }
 }
 

@@ -1,5 +1,6 @@
 #include "../include/stm32f411.h"
 #include "system.h"
+#include "splash.h"
 #include "../drivers/st7735.h"
 #include "../drivers/spi.h"
 #include "../drivers/input.h"
@@ -9,14 +10,6 @@
 #include "../engine/storage.h"
 #include "../apps/menu.h"
 #include "../apps/about.h"
-
-static void splash(void) {
-    gui_clear();
-    gui_rect(28, 40, 100, 72);
-    gui_text(34, 52, "PURPLE");
-    gui_text(16, 90, "booting...");
-    gui_flush();
-}
 
 int main(void) {
     irq_disable();
@@ -29,7 +22,7 @@ int main(void) {
     input_init();
     uart_init();
     uart_puts("purple: boot\r\n");
-    splash();
+    splash_run();
 
     if (storage_mount()) {
         uart_puts("purple: sd mounted\r\n");

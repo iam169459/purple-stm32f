@@ -11,6 +11,7 @@ A Flipper Zero-style handheld multi-tool on the WeAct Purple **STM32F411CEU6** b
 
 - Architecture + roadmap: [docs/PLAN.md](docs/PLAN.md)
 - Wiring/pinout: [docs/HARDWARE.md](docs/HARDWARE.md)
+- UI screenshots (host-rendered from the real framebuffer code): [docs/screenshots/](docs/screenshots/)
 
 ## Build
 
@@ -20,10 +21,13 @@ cd firmware && make
 # firmware/build/purple.bin
 ```
 
-Host-side plugin VM tests:
+Host-side plugin VM tests + screen previews (renders the real GUI code to PNG):
 
 ```sh
 cd firmware/tests && make -f Makefile.host run
+cc -std=c11 -I. -Itools/preview tools/preview.c engine/gui.c engine/ui.c \
+   engine/font.c engine/icons.c -o tools/preview/preview
+cd tools/preview && ./preview
 ```
 
 ## Flash

@@ -2,3 +2,6 @@ firmware/build/
 firmware/tests/test_vm
 firmware/tests/test_vm_asan
 *.o
+firmware/tools/preview/preview
+firmware/tools/preview/*.pbm
+firmware/tools/preview/*.png

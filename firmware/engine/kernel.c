@@ -1,5 +1,7 @@
 #include "kernel.h"
 #include "gui.h"
+#include "ui.h"
+#include "storage.h"
 #include "../drivers/input.h"
 #include "../src/system.h"
 #include <string.h>
@@ -30,9 +32,10 @@ void kernel_stop(void) {
 int kernel_depth(void) { return g_depth; }
 
 void kernel_draw_statusbar(const char* title) {
-    gui_fill_rect(0, 0, GUI_W - 1, 10);
-    gui_text_inv(2, 2, title ? title : "");
-    gui_hline(0, GUI_W - 1, 11);
+    UiStatus st;
+    st.battery_pct = 80;
+    st.sd_mounted = storage_ready();
+    ui_statusbar(title, &st);
 }
 
 void kernel_run(void) {

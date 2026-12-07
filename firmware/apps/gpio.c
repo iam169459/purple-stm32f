@@ -1,5 +1,6 @@
 #include "../engine/app.h"
 #include "../engine/gui.h"
+#include "../engine/ui.h"
 #include "../include/stm32f411.h"
 
 #define DIO_COUNT 4
@@ -26,7 +27,7 @@ static void apply(int i) {
 
 static void draw(void) {
     gui_clear();
-    gui_text(4, 20, "SELECT PIN, OK TOGGLES");
+    gui_text(4, 18, "DIGITAL IO");
     for (int i = 0; i < DIO_COUNT; i++) {
         int y = 40 + i * 14;
         char line[24];
@@ -37,9 +38,14 @@ static void draw(void) {
         line[o++] = ' ';
         line[o++] = gpio_read(g_dio[i].port, g_dio[i].pin) ? '1' : '0';
         line[o] = 0;
-        if (i == g_sel) gui_text_inv(8, y, line);
-        else gui_text(8, y, line);
+        if (i == g_sel) {
+            gui_fill_round_rect(4, y - 3, GUI_W - 8, y + 10);
+            gui_text_c(8, y, line, 0);
+        } else {
+            gui_text(8, y, line);
+        }
     }
+    ui_hintbar("OK:TOGGLE");
 }
 
 static void on_enter(void) {
