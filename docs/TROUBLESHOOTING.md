@@ -47,6 +47,21 @@ error lines. Then:
 - If `dfu-util` selected the wrong alt interface (`-a 1` or higher), the write
   went to option/system memory instead of flash. Always `-a 0`.
 
+## 2b. Prove the flash landed: read it back
+
+After a successful download, read the flash back through DFU and compare:
+
+    dfu-util -a 0 -U readback.bin
+    fc /b ledtest.bin readback.bin        (Windows)
+    cmp ledtest.bin readback.bin          (Linux/mac)
+
+- **Identical** -> the flash really contains the firmware. If the LED still
+  does not blink after BOOT0=0 + RESET, the problem is hardware (LED pin,
+  board variant) - report the chip marking and board name.
+- **Different / read fails** -> the download never landed (RDP lock, wrong
+  alt interface, fake/failing flash). Try again with `-v` and watch for
+  errors during erase/write.
+
 ## 3. ledtest.bin decision tree
 
 `make ledtest` builds a 484-byte firmware that only toggles PC13 with a
