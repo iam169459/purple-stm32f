@@ -89,3 +89,20 @@ read-back checksum (section 4) to rule out fake silicon.
 `make fresh` (in `firmware/`) builds a single-file diagnostic that blinks
 PC13 three times, then cycles the display red/green/blue/white forever. It
 uses no PLL, no interrupts and no drivers - if it works, the board is fine.
+
+## 7. Display dark with backlight on
+
+Backlight glowing but no pixels ever appear means the panel is not receiving
+or accepting SPI data. The LED keeps blinking (code runs) - the problem is
+between the MCU and the panel:
+
+1. **Swap SDA and SCK** - the single most common mistake. SDA (MOSI) must be
+   on PA7, SCK on PA5. If swapped, the screen stays uniformly dark.
+2. **RST wire** - if the panel RST is not on PB0 (or floating/low), the panel
+   is held in reset: dark screen, backlight on. Test: connect panel RST
+   directly to 3.3V - if colors appear, the RST wire/pin was wrong.
+3. **CS wire** - must be on PA4, not floating. A floating CS ignores all data.
+4. **Panel VCC** - must be 3.3V (not 5V/VIN). Backlight can glow even when the
+   panel logic is unpowered.
+5. **DC wire** - must be on PB1. DC stuck low makes everything be parsed as
+   commands instead of pixel data.
