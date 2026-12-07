@@ -48,8 +48,8 @@ void system_init(void) {
 uint32_t millis(void) { return g_ticks; }
 
 void delay_ms(uint32_t ms) {
-    uint32_t start = g_ticks;
-    while (g_ticks - start < ms) {
-        __asm volatile("wfi");
+    while (ms--) {
+        volatile uint32_t n = SystemCoreClock / 5000u;
+        while (n--) {}
     }
 }

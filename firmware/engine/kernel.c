@@ -77,6 +77,6 @@ void kernel_run(void) {
             kernel_draw_statusbar(g_title);
             gui_flush();
         }
-        __asm volatile("wfi");
+        for (volatile uint32_t n = 2000; n; n--) {}
     }
 }

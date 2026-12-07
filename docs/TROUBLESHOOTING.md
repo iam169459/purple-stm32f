@@ -67,6 +67,27 @@ After a successful download, read the flash back through DFU and compare:
   alt interface, fake/failing flash). Try again with `-v` and watch for
   errors during erase/write.
 
+## 2. Boot stage blinks (full purple firmware)
+
+The full firmware reports its boot progress on the status LED using pure
+busy-wait timing (no PLL, no SysTick, no interrupts needed for any stage):
+
+| Pattern | Meaning |
+|---|---|
+| 3 short blinks | code is executing (HSI, before any clock/interrupt setup) |
+| + 1 long blink | clock + SysTick init passed |
+| + 2 quick blinks | display initialized and backlight on |
+| + 1 quick blink | splash done, SD attempted, entering menu |
+| steady heartbeat (~4 Hz) | kernel running, menu on screen |
+
+Where the pattern stops is where the boot hangs:
+
+- stops before 3 blinks: flash/execution problem - see 3c-1
+- stops after 3 blinks: clock init hang
+- stops after the long blink: LCD/SPI path
+- stops after the 2 quick blinks: splash/storage/gui
+- all stages pass but no heartbeat: kernel loop blocked
+
 ## 3. ledtest.bin decision tree
 
 `make ledtest` builds a 484-byte firmware that only toggles PC13 with a
