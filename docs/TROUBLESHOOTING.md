@@ -95,6 +95,23 @@ Then BOOT0=0, power cycle, and watch:
   download and read-back. Verify the chip marking on the largest black chip
   (must read STM32F401CCU6 or STM32F411CEU6) - remarked/fake chips exist.
 
+## 3c. allpins.bin - last-resort bring-up firmware
+
+`make allpins` builds a firmware that configures **every** GPIO pin of
+ports A, B and C as push-pull output (except PA13/PA14 = SWD) and toggles
+all of them at ~2 Hz. It runs on HSI 16 MHz with no PLL, no SysTick and no
+interrupts, so it removes every clock/peripheral assumption. If ANY led,
+wire, or the display backlight is connected to any pin, it flickers.
+
+    dfu-util -a 0 -D allpins-<board>.bin -v --dfuse-address 0x08000000
+
+Then BOOT0=0 and a full power cycle (unplug and replug USB). Watch the whole
+board. If nothing on the board changes at all while `dfu-util -l` shows a DFU
+device at the same time, the board is still in the bootloader: BOOT0 is
+effectively high at reset (jumper missing/misplaced, or BOOT0 net pulled up).
+User code has never run in that case - which also explains why every
+earlier test looked dead.
+
 ## 4. Verify the files you downloaded
 
 sha256 checksums of the release artifacts are in `release/README.md`.

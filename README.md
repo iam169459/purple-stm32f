@@ -59,9 +59,11 @@ cd firmware && make BOARD=stm32f401 ledtest # f401
 
 - LED blinks ~2 Hz: flashing works, the main firmware is the problem - re-flash
   the latest `release/purple.bin` and report what `dfu-util` prints.
-- LED stays dark: the flash is not landing (check `dfu-util -l`, use the alt
-  interface named `@Internal Flash /0x08000000...`, run with `-v`) or the status
-  LED is not on PC13 on your board.
+- LED stays dark: flash `make pinprobe` (toggles PC13 + the display pins) or
+  `make allpins` (toggles every pin of A/B/C, no PLL/interrupts) the same way.
+  If nothing on the board changes at all, see docs/TROUBLESHOOTING.md section 3c
+  (BOOT0 stuck in the bootloader is the most common cause) and verify the chip
+  marking on the largest black chip.
 
 ## Games (built-in, no SD card needed)
 
