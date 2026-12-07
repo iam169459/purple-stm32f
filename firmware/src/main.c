@@ -15,6 +15,7 @@
 int main(void) {
     irq_disable();
     system_init();
+    irq_enable();
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN | RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN;
     (void)RCC->AHB1ENR;
     led_init();
