@@ -51,8 +51,10 @@ size: $(BUILD)/$(TARGET).elf
 test:
 	cd tests && $(MAKE) -f Makefile.host run
 
-.PHONY: ledtest
+.PHONY: ledtest pinprobe
 ledtest: $(BUILD)/ledtest.bin
+
+pinprobe: $(BUILD)/pinprobe.bin
 
 $(BUILD)/ledtest.bin: ledtest/ledtest.c src/startup.c linker/$(BOARD).ld
 	@mkdir -p $(BUILD)
@@ -60,6 +62,13 @@ $(BUILD)/ledtest.bin: ledtest/ledtest.c src/startup.c linker/$(BOARD).ld
 	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -Iinclude -c src/startup.c -o $(BUILD)/ledtest_start.o
 	$(CC) $(LDFLAGS) $(BUILD)/ledtest_start.o $(BUILD)/ledtest_app.o -o $(BUILD)/ledtest.elf
 	$(OBJCOPY) -O binary $(BUILD)/ledtest.elf $@
+
+$(BUILD)/pinprobe.bin: ledtest/pinprobe.c src/startup.c linker/$(BOARD).ld
+	@mkdir -p $(BUILD)
+	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -Iinclude -c ledtest/pinprobe.c -o $(BUILD)/pinprobe_app.o
+	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -Iinclude -c src/startup.c -o $(BUILD)/pinprobe_start.o
+	$(CC) $(LDFLAGS) $(BUILD)/pinprobe_start.o $(BUILD)/pinprobe_app.o -o $(BUILD)/pinprobe.elf
+	$(OBJCOPY) -O binary $(BUILD)/pinprobe.elf $@
 
 clean:
 	rm -rf $(BUILD)
@@ -70,9 +79,10 @@ dfu: $(BUILD)/$(TARGET).bin
 dfu-ledtest: $(BUILD)/ledtest.bin
 	dfu-util -a 0 -D $(BUILD)/ledtest.bin --dfuse-address 0x08000000
 
-release-artifacts: all ledtest
+release-artifacts: all ledtest pinprobe
 	@mkdir -p ../release
 	cp $(BUILD)/$(TARGET).bin ../release/$(TARGET)-$(BOARD).bin
 	cp $(BUILD)/$(TARGET).hex ../release/$(TARGET)-$(BOARD).hex
 	cp $(BUILD)/$(TARGET).elf ../release/$(TARGET)-$(BOARD).elf
 	cp $(BUILD)/ledtest.bin ../release/ledtest-$(BOARD).bin
+	cp $(BUILD)/pinprobe.bin ../release/pinprobe-$(BOARD).bin

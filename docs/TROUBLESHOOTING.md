@@ -74,9 +74,26 @@ busy-wait loop (no clock, interrupt, or display code - nothing that can hang).
 
 | Result | Meaning | Next step |
 |---|---|---|
-| LED blinks ~2 Hz | flashing works, board works | re-flash latest `release/purple.bin` |
-| LED dark, steps 0-2 all pass | status LED is not on PC13 on this board, or board fault | report board name/revision printed on the PCB |
+| LED blinks ~2 Hz | flashing works, board works | re-flash latest `release/purple-<board>.bin` |
+| LED dark, steps 0-2 all pass | status LED is not on PC13 on this board, or board fault | flash `pinprobe-<board>.bin` (next section) |
 | `dfu-util` sees no device | DFU mode / driver / cable issue | step 1 |
+
+## 3b. pinprobe.bin - prove the CPU runs without assuming the LED pin
+
+`make pinprobe` builds a firmware that toggles PC13 **and** PB2 (display
+backlight), PB0/PB1 (RST/DC), PA4 (CS) and PA0 at ~2 Hz. Flash it the same
+way as ledtest:
+
+    dfu-util -a 0 -D pinprobe-<board>.bin -v --dfuse-address 0x08000000
+
+Then BOOT0=0, power cycle, and watch:
+
+- **Display backlight wire flickers** (or any LED on those pins): the CPU is
+  provably running your code. The PC13 LED is simply not the board's user
+  LED (or is absent) - proceed to display bring-up; the firmware is fine.
+- **Nothing on any pin changes**: code is not running despite a successful
+  download and read-back. Verify the chip marking on the largest black chip
+  (must read STM32F401CCU6 or STM32F411CEU6) - remarked/fake chips exist.
 
 ## 4. Verify the files you downloaded
 
