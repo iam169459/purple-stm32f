@@ -112,6 +112,36 @@ effectively high at reset (jumper missing/misplaced, or BOOT0 net pulled up).
 User code has never run in that case - which also explains why every
 earlier test looked dead.
 
+### 3c-1. Prove what is in flash right now (checksum read-back)
+
+Set BOOT0=1, power cycle (the DFU device must appear in `dfu-util -l`), then:
+
+    dfu-util -a 0 -U dump.bin --dfuse-address 0x08000000
+    head -c 612 dump.bin | shasum -a 256
+
+Compare against the sha256 of `allpins-stm32f401.bin` in `release/README.md`
+(currently `6c5be3fc...`). If it matches, the board you are reading contains
+our firmware byte-for-byte - and since `dfu-util -l` shows nothing at
+BOOT0=0, that same board must be executing it. At that point a silent board
+means the observation path (LED / backlight / display) is the problem, not
+the firmware.
+
+If `dfu-util -l` shows NO device even at BOOT0=1, the board is not
+responding at all anymore: check power, the NRST pin (a wire accidentally
+resting on NRST holds the chip in reset - no DFU, no blink), and that you
+are connected to the same board you are watching.
+
+## 3d. uartblink.bin - prove execution through a serial terminal
+
+`make uartblink` = allpins (every pin toggling) PLUS continuous `PURPLE`
+lines on USART2 PA2 at 115200 8N1. If you have a USB-UART adapter
+(TX of adapter goes to PA2, GND to GND - adapter RX is its input):
+
+    screen /dev/tty.usbserial-* 115200
+
+`PURPLE` scrolling = execution proven with zero reliance on LEDs or the
+display. Exit screen with Ctrl-A then K.
+
 ## 4. Verify the files you downloaded
 
 sha256 checksums of the release artifacts are in `release/README.md`.

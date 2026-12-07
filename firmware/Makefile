@@ -51,12 +51,14 @@ size: $(BUILD)/$(TARGET).elf
 test:
 	cd tests && $(MAKE) -f Makefile.host run
 
-.PHONY: ledtest pinprobe allpins
+.PHONY: ledtest pinprobe allpins uartblink
 ledtest: $(BUILD)/ledtest.bin
 
 pinprobe: $(BUILD)/pinprobe.bin
 
 allpins: $(BUILD)/allpins.bin
+
+uartblink: $(BUILD)/uartblink.bin
 
 $(BUILD)/ledtest.bin: ledtest/ledtest.c src/startup.c linker/$(BOARD).ld
 	@mkdir -p $(BUILD)
@@ -79,6 +81,13 @@ $(BUILD)/allpins.bin: ledtest/allpins.c src/startup.c linker/$(BOARD).ld
 	$(CC) $(LDFLAGS) $(BUILD)/allpins_start.o $(BUILD)/allpins_app.o -o $(BUILD)/allpins.elf
 	$(OBJCOPY) -O binary $(BUILD)/allpins.elf $@
 
+$(BUILD)/uartblink.bin: ledtest/uartblink.c src/startup.c linker/$(BOARD).ld
+	@mkdir -p $(BUILD)
+	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -Iinclude -c ledtest/uartblink.c -o $(BUILD)/uartblink_app.o
+	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -Iinclude -c src/startup.c -o $(BUILD)/uartblink_start.o
+	$(CC) $(LDFLAGS) $(BUILD)/uartblink_start.o $(BUILD)/uartblink_app.o -o $(BUILD)/uartblink.elf
+	$(OBJCOPY) -O binary $(BUILD)/uartblink.elf $@
+
 clean:
 	rm -rf $(BUILD)
 
@@ -88,7 +97,7 @@ dfu: $(BUILD)/$(TARGET).bin
 dfu-ledtest: $(BUILD)/ledtest.bin
 	dfu-util -a 0 -D $(BUILD)/ledtest.bin --dfuse-address 0x08000000
 
-release-artifacts: all ledtest pinprobe allpins
+release-artifacts: all ledtest pinprobe allpins uartblink
 	@mkdir -p ../release
 	cp $(BUILD)/$(TARGET).bin ../release/$(TARGET)-$(BOARD).bin
 	cp $(BUILD)/$(TARGET).hex ../release/$(TARGET)-$(BOARD).hex
@@ -96,3 +105,4 @@ release-artifacts: all ledtest pinprobe allpins
 	cp $(BUILD)/ledtest.bin ../release/ledtest-$(BOARD).bin
 	cp $(BUILD)/pinprobe.bin ../release/pinprobe-$(BOARD).bin
 	cp $(BUILD)/allpins.bin ../release/allpins-$(BOARD).bin
+	cp $(BUILD)/uartblink.bin ../release/uartblink-$(BOARD).bin

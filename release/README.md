@@ -24,6 +24,8 @@ outside the chip's SRAM) - dark LED, dark display, nothing runs.
   if the display backlight wire flickers, the CPU is provably running
 - `allpins-<board>.bin` - last-resort bring-up firmware: toggles every GPIO
   pin of ports A/B/C (except SWD) with no PLL/interrupts (see docs/TROUBLESHOOTING.md)
+- `uartblink-<board>.bin` - allpins + continuous `PURPLE` lines on USART2 PA2
+  at 115200 8N1: proves execution through a serial terminal
 
 Apps: FILES, GPIO, DINO, SNAKE, PONG, TEST (hardware self-test), ABOUT.
 Built-in games run without an SD card; `.dfp` plugins run from SD.
@@ -35,9 +37,11 @@ If panel colors are inverted, rebuild with `make PANEL_INVERT=1`.
 5018da2288a5d709f7200986569404f6147c51638b164056c19b953c2f98b62b  ledtest-stm32f401.bin
 51b4c16e909e76985bcf17ae7c1f10f591a8b23f58b29c38c3c5b8fa01084e66  pinprobe-stm32f401.bin
 6c5be3fcb566f6ce844df4e6c56cad003567aa2bea9f3933efa9fbcc14b1494a  allpins-stm32f401.bin
+c72d431cc2e5dfb63bf2cdadb9ae2e5ce6651f6aad69b75f076b2fac9ecfe249  uartblink-stm32f401.bin
 e0d7bea0a46f928f6f1253826871040753ad61896abe3706b1e8f31aece93567  ledtest-stm32f411.bin
 cfee543cf34f6f6d508b8ea6f5c32ba3ac39cf9e36fe88b3252f30ae363ba935  pinprobe-stm32f411.bin
 23740db9d3181bfb59c8d3d4f46ca7083c34fefcdb4dfa42d6800489a183a6c3  allpins-stm32f411.bin
+185cdd57933561fbbb5c32aaa35051ca4827d6c8029508edd1804745d3cc0b22  uartblink-stm32f411.bin
 c414b0d281a9d3efede02cfa07ad503a8db3069c0d1de0e8eaa7cc789584fba4  purple-stm32f401.bin
 91b0339b2f4acbfe17654a99a4b2a0e2b823e619791196e5d53cd73457dae1e4  purple-stm32f411.bin
 8df0b2d3490ea57277df06493f0adb103f6aa648e1b8b886361f5e5a07c0a383  purple-stm32f401.hex

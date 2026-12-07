@@ -21,6 +21,7 @@ jobs:
           make ledtest
           make pinprobe
           make allpins
+          make uartblink
       - name: Build firmware (f401)
         working-directory: firmware
         run: |
@@ -28,6 +29,7 @@ jobs:
           make BOARD=stm32f401 ledtest
           make BOARD=stm32f401 pinprobe
           make BOARD=stm32f401 allpins
+          make BOARD=stm32f401 uartblink
       - name: Size report
         working-directory: firmware
         run: make size
@@ -41,6 +43,7 @@ jobs:
             firmware/build/board-*/ledtest.bin
             firmware/build/board-*/pinprobe.bin
             firmware/build/board-*/allpins.bin
+            firmware/build/board-*/uartblink.bin
 
   tests:
     runs-on: ubuntu-latest
