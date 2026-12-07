@@ -45,7 +45,9 @@ static uint8_t send_cmd(uint8_t cmd, uint32_t arg) {
     frame[4] = (uint8_t)arg;
     frame[5] = crc7(frame, 5);
     cs_low();
-    while (spi1_xfer(0xFF) != 0xFF) {}
+    for (unsigned tries = 0; tries < 256; tries++) {
+        if (spi1_xfer(0xFF) == 0xFF) break;
+    }
     for (unsigned i = 0; i < 6; i++) spi1_xfer(frame[i]);
     for (unsigned tries = 0; tries < 16; tries++) {
         uint8_t r = spi1_xfer(0xFF);
