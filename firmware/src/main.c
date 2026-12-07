@@ -17,10 +17,16 @@ int main(void) {
     system_init();
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN | RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIOCEN;
     (void)RCC->AHB1ENR;
+    led_init();
+    for (int i = 0; i < 3; i++) {
+        led_set(1);
+        delay_ms(100);
+        led_set(0);
+        delay_ms(100);
+    }
     spi1_init();
     lcd_init();
     lcd_backlight(1);
-    led_init();
     input_init();
     uart_init();
     uart_puts("purple: boot\r\n");

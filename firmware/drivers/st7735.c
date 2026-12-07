@@ -36,6 +36,8 @@ static void lcd_rst(int on) { gpio_write(LCD_RST_PORT, LCD_RST_PIN, on); }
 void lcd_backlight(int on) { gpio_write(LCD_BL_PORT, LCD_BL_PIN, on); }
 
 void lcd_init(void) {
+    gpio_mode(LCD_BL_PORT, LCD_BL_PIN, GPIO_MODE_OUTPUT, GPIO_OTYPE_PP, GPIO_OSPEED_LOW, GPIO_PULL_NONE);
+    gpio_set(LCD_BL_PORT, LCD_BL_PIN);
     gpio_mode(LCD_CS_PORT, LCD_CS_PIN, GPIO_MODE_OUTPUT, GPIO_OTYPE_PP, GPIO_OSPEED_HIGH, GPIO_PULL_NONE);
     gpio_mode(LCD_DC_PORT, LCD_DC_PIN, GPIO_MODE_OUTPUT, GPIO_OTYPE_PP, GPIO_OSPEED_HIGH, GPIO_PULL_NONE);
     gpio_mode(LCD_RST_PORT, LCD_RST_PIN, GPIO_MODE_OUTPUT, GPIO_OTYPE_PP, GPIO_OSPEED_LOW, GPIO_PULL_NONE);
