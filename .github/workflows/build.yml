@@ -18,19 +18,11 @@ jobs:
         working-directory: firmware
         run: |
           make
-          make ledtest
-          make pinprobe
-          make allpins
-          make uartblink
           make fresh
       - name: Build firmware (f401)
         working-directory: firmware
         run: |
           make BOARD=stm32f401
-          make BOARD=stm32f401 ledtest
-          make BOARD=stm32f401 pinprobe
-          make BOARD=stm32f401 allpins
-          make BOARD=stm32f401 uartblink
           make BOARD=stm32f401 fresh
       - name: Size report
         working-directory: firmware
@@ -42,10 +34,6 @@ jobs:
           path: |
             firmware/build/board-*/purple.elf
             firmware/build/board-*/purple.bin
-            firmware/build/board-*/ledtest.bin
-            firmware/build/board-*/pinprobe.bin
-            firmware/build/board-*/allpins.bin
-            firmware/build/board-*/uartblink.bin
             firmware/build/board-*/fresh.bin
 
   tests:

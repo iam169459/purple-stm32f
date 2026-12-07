@@ -45,25 +45,13 @@ cd tools/preview && ./preview
 
 Full bring-up debugging: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 
-## LED blink test (isolate flash vs hardware)
+## LED boot stages (isolate flash vs hardware)
 
-If the board seems dead after flashing, build and flash the minimal test
-firmware - it only toggles PC13 with a busy-wait loop (no clock, interrupt or
-display code at all):
-
-```
-cd firmware && make ledtest                 # f411
-cd firmware && make BOARD=stm32f401 ledtest # f401
-# flash build/board-<board>/ledtest.bin via DFU, BOOT0 back to 0, RESET
-```
-
-- LED blinks ~2 Hz: flashing works, the main firmware is the problem - re-flash
-  the latest `release/purple.bin` and report what `dfu-util` prints.
-- LED stays dark: flash `make pinprobe` (toggles PC13 + the display pins) or
-  `make allpins` (toggles every pin of A/B/C, no PLL/interrupts) the same way.
-  If nothing on the board changes at all, see docs/TROUBLESHOOTING.md section 3c
-  (BOOT0 stuck in the bootloader is the most common cause) and verify the chip
-  marking on the largest black chip.
+After flashing `release/purple-<board>.bin`, the status LED reports boot
+progress: 3 short blinks (code runs), 1 long blink (clocks OK), 2 quick
+blinks (display OK), 1 quick blink (splash done), then a steady heartbeat
+(menu running). Where the pattern stops is where boot hangs - see
+docs/TROUBLESHOOTING.md for the full table and flash read-back check.
 
 ## Games (built-in, no SD card needed)
 
