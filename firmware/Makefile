@@ -1,5 +1,6 @@
 TARGET  := purple
-BUILD   := build
+BOARD   ?= stm32f411
+BUILD   := build/board-$(BOARD)
 CROSS   ?= arm-none-eabi-
 CC      := $(CROSS)gcc
 OBJCOPY := $(CROSS)objcopy
@@ -14,7 +15,7 @@ CFLAGS   := $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib \
             -ffunction-sections -fdata-sections -std=c11 -DPANEL_INVERT=$(PANEL_INVERT) \
             -DSTATUS_LED_ACTIVE_LOW=$(STATUS_LED_ACTIVE_LOW) \
             -Iinclude -Isrc
-LDFLAGS  := $(MCUFLAGS) -T linker/stm32f411.ld -nostartfiles -nostdlib -Wl,--gc-sections \
+LDFLAGS  := $(MCUFLAGS) -T linker/$(BOARD).ld -nostartfiles -nostdlib -Wl,--gc-sections \
             -Wl,-Map=$(BUILD)/$(TARGET).map
 
 SRCS := $(wildcard src/*.c) $(wildcard drivers/*.c) $(wildcard engine/*.c) $(wildcard apps/*.c)
@@ -53,7 +54,7 @@ test:
 .PHONY: ledtest
 ledtest: $(BUILD)/ledtest.bin
 
-$(BUILD)/ledtest.bin: ledtest/ledtest.c src/startup.c linker/stm32f411.ld
+$(BUILD)/ledtest.bin: ledtest/ledtest.c src/startup.c linker/$(BOARD).ld
 	@mkdir -p $(BUILD)
 	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -Iinclude -c ledtest/ledtest.c -o $(BUILD)/ledtest_app.o
 	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -Iinclude -c src/startup.c -o $(BUILD)/ledtest_start.o
@@ -68,3 +69,10 @@ dfu: $(BUILD)/$(TARGET).bin
 
 dfu-ledtest: $(BUILD)/ledtest.bin
 	dfu-util -a 0 -D $(BUILD)/ledtest.bin
+
+release-artifacts: all ledtest
+	@mkdir -p ../release
+	cp $(BUILD)/$(TARGET).bin ../release/$(TARGET)-$(BOARD).bin
+	cp $(BUILD)/$(TARGET).hex ../release/$(TARGET)-$(BOARD).hex
+	cp $(BUILD)/$(TARGET).elf ../release/$(TARGET)-$(BOARD).elf
+	cp $(BUILD)/ledtest.bin ../release/ledtest-$(BOARD).bin

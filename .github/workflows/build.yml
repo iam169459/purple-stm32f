@@ -14,9 +14,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
-      - name: Build firmware
+      - name: Build firmware (f411)
         working-directory: firmware
-        run: make
+        run: |
+          make
+          make ledtest
+      - name: Build firmware (f401)
+        working-directory: firmware
+        run: |
+          make BOARD=stm32f401
+          make BOARD=stm32f401 ledtest
       - name: Size report
         working-directory: firmware
         run: make size
@@ -25,8 +32,9 @@ jobs:
         with:
           name: purple-firmware
           path: |
-            firmware/build/purple.elf
-            firmware/build/purple.bin
+            firmware/build/board-*/purple.elf
+            firmware/build/board-*/purple.bin
+            firmware/build/board-*/ledtest.bin
 
   tests:
     runs-on: ubuntu-latest

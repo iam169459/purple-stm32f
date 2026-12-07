@@ -72,6 +72,11 @@ be fixed from the firmware side.
 
 ## 6. Wrong MCU variant
 
-This firmware targets the **STM32F411CEU6** (Cortex-M4). If the silkscreen on
-your board says F103C8/C6 (Blue Pill) or anything else, the binary will not
-run on it - report the exact marking on the largest chip.
+This firmware targets the **STM32F411CEU6** (default) or **STM32F401CCU6**
+(`make BOARD=stm32f401`). Check the marking on the largest chip:
+
+- F411 firmware on an F401 board: hard-faults instantly (stack at 0x20020000
+  is outside the F401's 64K SRAM) - dark LED, dark display, nothing runs.
+  Flash `release/purple-stm32f401.bin` instead.
+- F401/F103/other variants are not covered by the default build - report the
+  exact chip marking.

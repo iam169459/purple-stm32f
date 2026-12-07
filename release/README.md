@@ -1,11 +1,25 @@
-# PURPLE v0.1.0 release artifacts
+# PURPLE release artifacts
 
-Built from this commit with `make` (arm-none-eabi-gcc, -O2, -Werror clean).
+Build both boards with `make release-artifacts` (f411) and
+`make BOARD=stm32f401 release-artifacts`.
 
-- `purple.bin` - raw flash image: `st-flash write purple.bin 0x8000000`
-  or `dfu-util -a 0 -D purple.bin` (hold BOOT0, reset)
-- `purple.hex` - Intel HEX for alternate flashers
-- `purple.elf` - ELF with symbols for debugging
+## Which file for which board?
+
+Read the marking on the largest chip on your board:
+
+- **STM32F411CEU6** (512K flash / 128K RAM) → `*-stm32f411.*`
+- **STM32F401CCU6** (256K flash / 64K RAM) → `*-stm32f401.*`
+
+Flashing a firmware built for the wrong board hard-faults at boot (stack
+outside the chip's SRAM) - dark LED, dark display, nothing runs.
+
+## Files per board
+
+- `purple-<board>.bin` - raw flash image: `dfu-util -a 0 -D purple-<board>.bin`
+  or `st-flash write purple-<board>.bin 0x8000000`
+- `purple-<board>.hex` - Intel HEX for alternate flashers
+- `purple-<board>.elf` - ELF with symbols for debugging
+- `ledtest-<board>.bin` - minimal PC13 blink test (see docs/TROUBLESHOOTING.md)
 
 Apps: FILES, GPIO, DINO, SNAKE, PONG, TEST (hardware self-test), ABOUT.
 Built-in games run without an SD card; `.dfp` plugins run from SD.
@@ -14,11 +28,12 @@ If panel colors are inverted, rebuild with `make PANEL_INVERT=1`.
 ## Checksums (sha256)
 
 ```
-91b0339b2f4acbfe17654a99a4b2a0e2b823e619791196e5d53cd73457dae1e4  purple.bin
-e0d7bea0a46f928f6f1253826871040753ad61896abe3706b1e8f31aece93567  ledtest.bin
-59ab6f443139a5c5c95a5dd02a8f423ccaeb738b5328cf2fcd4c4086f04e535e  purple.hex
-309da90220edd6e2a48580946f71eec6416ea7ddc473bb2adf76b2d38207b4b0  purple.elf
+5018da2288a5d709f7200986569404f6147c51638b164056c19b953c2f98b62b  ledtest-stm32f401.bin
+e0d7bea0a46f928f6f1253826871040753ad61896abe3706b1e8f31aece93567  ledtest-stm32f411.bin
+c414b0d281a9d3efede02cfa07ad503a8db3069c0d1de0e8eaa7cc789584fba4  purple-stm32f401.bin
+91b0339b2f4acbfe17654a99a4b2a0e2b823e619791196e5d53cd73457dae1e4  purple-stm32f411.bin
+8df0b2d3490ea57277df06493f0adb103f6aa648e1b8b886361f5e5a07c0a383  purple-stm32f401.hex
+59ab6f443139a5c5c95a5dd02a8f423ccaeb738b5328cf2fcd4c4086f04e535e  purple-stm32f411.hex
+b646b29f512be5187d791cf8e6c75e9b5c1e3127262af8f9aec395cf8c3964d7  purple-stm32f401.elf
+309da90220edd6e2a48580946f71eec6416ea7ddc473bb2adf76b2d38207b4b0  purple-stm32f411.elf
 ```
-
-`ledtest.bin` is the minimal PC13 blink test - see docs/TROUBLESHOOTING.md
-if the board appears dead after flashing.

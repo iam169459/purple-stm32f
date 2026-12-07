@@ -1,6 +1,8 @@
 # Hardware wiring — WeAct Purple STM32F411CEU6
 
-MCU: STM32F411CEU6 (Cortex-M4 @ 48 MHz v1, 512 KB flash, 128 KB SRAM), 3.3 V only.
+MCU: **STM32F411CEU6** (512 KB flash / 128 KB SRAM) or **STM32F401CCU6** (256 KB flash /
+64 KB RAM). Cortex-M4 @ 48 MHz, 3.3 V only. Build with `make BOARD=stm32f401` for the
+F401 - the linker script places the stack inside the correct SRAM size.
 
 ## ST7735 1.8" TFT (SPI1)
 

@@ -17,9 +17,13 @@ A Flipper Zero-style handheld multi-tool on the WeAct Purple **STM32F411CEU6** b
 
 ```sh
 sudo apt install gcc-arm-none-eabi
-cd firmware && make
-# firmware/build/purple.bin
+cd firmware && make                     # STM32F411CEU6
+cd firmware && make BOARD=stm32f401     # STM32F401CCU6
+# firmware/build/board-<board>/purple.bin
 ```
+
+Flashing a build for the wrong board hard-faults at boot (the F411 stack sits
+outside the F401's 64K RAM) - match your chip's marking.
 
 If the panel shows inverted colors (common on black-tab ST7735 variants):
 
@@ -48,8 +52,9 @@ firmware - it only toggles PC13 with a busy-wait loop (no clock, interrupt or
 display code at all):
 
 ```
-cd firmware && make ledtest
-# flash build/ledtest.bin via DFU, BOOT0 back to 0, RESET
+cd firmware && make ledtest                 # f411
+cd firmware && make BOARD=stm32f401 ledtest # f401
+# flash build/board-<board>/ledtest.bin via DFU, BOOT0 back to 0, RESET
 ```
 
 - LED blinks ~2 Hz: flashing works, the main firmware is the problem - re-flash
