@@ -39,6 +39,23 @@ cc -std=c11 -I. -Itools/preview tools/preview.c engine/gui.c engine/ui.c \
 cd tools/preview && ./preview
 ```
 
+## LED blink test (isolate flash vs hardware)
+
+If the board seems dead after flashing, build and flash the minimal test
+firmware - it only toggles PC13 with a busy-wait loop (no clock, interrupt or
+display code at all):
+
+```
+cd firmware && make ledtest
+# flash build/ledtest.bin via DFU, BOOT0 back to 0, RESET
+```
+
+- LED blinks ~2 Hz: flashing works, the main firmware is the problem - re-flash
+  the latest `release/purple.bin` and report what `dfu-util` prints.
+- LED stays dark: the flash is not landing (check `dfu-util -l`, use the alt
+  interface named `@Internal Flash /0x08000000...`, run with `-v`) or the status
+  LED is not on PC13 on your board.
+
 ## Games (built-in, no SD card needed)
 
 The firmware ships with three games in the main menu - they work even with the

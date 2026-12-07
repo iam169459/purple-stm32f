@@ -50,5 +50,15 @@ size: $(BUILD)/$(TARGET).elf
 test:
 	cd tests && $(MAKE) -f Makefile.host run
 
+.PHONY: ledtest
+ledtest: $(BUILD)/ledtest.bin
+
+$(BUILD)/ledtest.bin: ledtest/ledtest.c src/startup.c linker/stm32f411.ld
+	@mkdir -p $(BUILD)
+	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -Iinclude -c ledtest/ledtest.c -o $(BUILD)/ledtest_app.o
+	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -Iinclude -c src/startup.c -o $(BUILD)/ledtest_start.o
+	$(CC) $(LDFLAGS) $(BUILD)/ledtest_start.o $(BUILD)/ledtest_app.o -o $(BUILD)/ledtest.elf
+	$(OBJCOPY) -O binary $(BUILD)/ledtest.elf $@
+
 clean:
 	rm -rf $(BUILD)
