@@ -1,0 +1,27 @@
+# bounce.dfp - ball bounce demo
+label top
+clear
+rect 4 16 123 148
+rect 20 36 24 40
+pixel 22 38
+flush
+delay 160
+clear
+rect 4 16 123 148
+rect 50 80 54 84
+pixel 52 82
+flush
+delay 160
+clear
+rect 4 16 123 148
+rect 100 36 104 40
+pixel 102 38
+flush
+delay 160
+clear
+rect 4 16 123 148
+rect 50 124 54 128
+pixel 52 126
+flush
+delay 160
+goto top

@@ -1,0 +1,22 @@
+# banner.dfp - PURPLE intro banner loop
+label top
+clear
+rect 4 16 123 68
+rect 8 20 119 64
+text 22 30 "PURPLE"
+text 12 46 "pocket multitool"
+text 4 84 "engine v0.1"
+text 4 96 "games: dino snake pong"
+text 4 108 "plugins: sd card scripts"
+text 4 120 "test: hardware check"
+flush
+delay 900
+clear
+rect 4 16 123 68
+text 22 30 "PURPLE"
+text 12 46 "pocket multitool"
+rect 4 16 123 68
+text 34 90 "stay curious"
+flush
+delay 500
+goto top

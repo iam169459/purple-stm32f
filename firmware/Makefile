@@ -3,6 +3,7 @@ BUILD   := build
 CROSS   ?= arm-none-eabi-
 CC      := $(CROSS)gcc
 OBJCOPY := $(CROSS)objcopy
+OBJHEX  := $(CROSS)objcopy
 OBJDUMP := $(CROSS)objdump
 SIZE    := $(CROSS)size
 
@@ -18,7 +19,7 @@ SRCS := $(wildcard src/*.c) $(wildcard drivers/*.c) $(wildcard engine/*.c) $(wil
 OBJS := $(patsubst %.c,$(BUILD)/%.o,$(SRCS))
 
 .PHONY: all clean size test flags
-all: $(BUILD)/$(TARGET).bin
+all: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).hex
 
 flags:
 
@@ -37,6 +38,9 @@ $(BUILD)/$(TARGET).elf: $(OBJS) linker/stm32f411.ld
 $(BUILD)/$(TARGET).bin: $(BUILD)/$(TARGET).elf
 	$(OBJCOPY) -O binary $< $@
 	$(SIZE) $<
+
+$(BUILD)/$(TARGET).hex: $(BUILD)/$(TARGET).elf
+	$(OBJHEX) -O ihex $< $@
 
 size: $(BUILD)/$(TARGET).elf
 	$(SIZE) $<

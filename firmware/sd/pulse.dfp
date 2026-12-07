@@ -1,0 +1,26 @@
+# pulse.dfp - expanding rings
+label top
+clear
+text 50 76 "PULSE"
+rect 52 66 76 88
+flush
+delay 220
+clear
+text 50 76 "PULSE"
+rect 42 56 86 98
+rect 52 66 76 88
+flush
+delay 220
+clear
+text 50 76 "PULSE"
+rect 32 46 96 108
+rect 42 56 86 98
+flush
+delay 220
+clear
+text 50 76 "PULSE"
+rect 22 36 106 118
+rect 42 56 86 98
+flush
+delay 220
+goto top

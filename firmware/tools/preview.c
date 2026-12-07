@@ -32,17 +32,23 @@ void kernel_start(const App* app) { (void)app; }
 int storage_mount(void) { return 0; }
 FatStatus storage_list(FatEntry* out, int* count) { (void)out; *count = 0; return FAT_OK; }
 
-static const App fake_apps[5] = {
+static const App fake_apps[8] = {
     { "MAIN", 0, 0, 0 },
     { "FILES", 0, 0, 0 },
     { "GPIO", 0, 0, 0 },
+    { "DINO", 0, 0, 0 },
+    { "SNAKE", 0, 0, 0 },
+    { "PONG", 0, 0, 0 },
     { "ABOUT", 0, 0, 0 },
     { "TEST", 0, 0, 0 },
 };
 
 const App* const* app_registry(int* count) {
-    static const App* list[5] = { &fake_apps[0], &fake_apps[1], &fake_apps[2], &fake_apps[3], &fake_apps[4] };
-    *count = 5;
+    static const App* list[8] = {
+        &fake_apps[0], &fake_apps[1], &fake_apps[2], &fake_apps[3],
+        &fake_apps[4], &fake_apps[5], &fake_apps[6], &fake_apps[7],
+    };
+    *count = 8;
     return list;
 }
 
@@ -66,6 +72,30 @@ const App* const* app_registry(int* count) {
 #define on_enter selftest_on_enter
 #define on_event selftest_on_event
 #include "../apps/selftest.c"
+#undef draw
+#undef on_enter
+#undef on_event
+
+#define draw dino_draw
+#define on_enter dino_on_enter
+#define on_event dino_on_event
+#include "../apps/dino.c"
+#undef draw
+#undef on_enter
+#undef on_event
+
+#define draw snake_draw
+#define on_enter snake_on_enter
+#define on_event snake_on_event
+#include "../apps/snake.c"
+#undef draw
+#undef on_enter
+#undef on_event
+
+#define draw pong_draw
+#define on_enter pong_on_enter
+#define on_event pong_on_event
+#include "../apps/pong.c"
 #undef draw
 #undef on_enter
 #undef on_event
@@ -114,6 +144,21 @@ int main(void) {
     ui_statusbar("TEST", &st);
     gui_flush();
     save("selftest_buttons");
+
+    dino_on_enter();
+    ui_statusbar("DINO", &st);
+    gui_flush();
+    save("dino");
+
+    snake_on_enter();
+    ui_statusbar("SNAKE", &st);
+    gui_flush();
+    save("snake");
+
+    pong_on_enter();
+    ui_statusbar("PONG", &st);
+    gui_flush();
+    save("pong");
 
     splash_run();
     save("splash");

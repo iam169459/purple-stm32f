@@ -4,27 +4,26 @@
 #include "../engine/ui.h"
 #include "../engine/icons.h"
 #include "menu.h"
+#include <string.h>
 
-#define ROW_H 24
-#define ROWS_VISIBLE 5
+#define ROW_H 20
+#define ROWS_VISIBLE 6
 
 static int g_sel;
 static int g_count;
 static const App* const* g_list;
 
 static const uint8_t* icon_of(int i) {
-    const App* a = g_list[i];
-    if (a == g_list[1]) return icon_folder;
-    if (a == g_list[2]) return icon_chip;
-    if (a == g_list[3]) return icon_info;
-    if (a == g_list[4]) return icon_chip;
+    const char* n = g_list[i]->name;
+    if (!strcmp(n, "FILES")) return icon_folder;
+    if (!strcmp(n, "ABOUT")) return icon_info;
+    if (!strcmp(n, "SNAKE")) return icon_snake;
+    if (!strcmp(n, "DINO") || !strcmp(n, "PONG")) return icon_game;
     return icon_chip;
 }
 
 static void draw(void) {
     gui_clear();
-    if (g_sel < g_count - ROWS_VISIBLE) {
-    }
     int scroll = g_sel - ROWS_VISIBLE + 1;
     if (scroll < 0) scroll = 0;
     int first = scroll;
@@ -35,11 +34,11 @@ static void draw(void) {
         int selected = (i == g_sel);
         if (selected) {
             gui_fill_round_rect(2, y, GUI_W - 7, y + ROW_H - 2);
-            gui_text_c(28, y + 8, g_list[i]->name, 0);
-            gui_draw_bitmap(8, y + 4, ICON_SIZE, ICON_SIZE, icon_of(i), 1);
+            gui_text_c(28, y + 6, g_list[i]->name, 0);
+            gui_draw_bitmap(8, y + 2, ICON_SIZE, ICON_SIZE, icon_of(i), 1);
         } else {
-            gui_text(28, y + 8, g_list[i]->name);
-            gui_draw_bitmap(8, y + 4, ICON_SIZE, ICON_SIZE, icon_of(i), 0);
+            gui_text(28, y + 6, g_list[i]->name);
+            gui_draw_bitmap(8, y + 2, ICON_SIZE, ICON_SIZE, icon_of(i), 0);
         }
     }
     gui_scrollbar(GUI_W - 3, 16, ROWS_VISIBLE * ROW_H, g_count, ROWS_VISIBLE, first);

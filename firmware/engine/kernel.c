@@ -46,6 +46,7 @@ void kernel_run(void) {
     }
     gui_flush();
 
+    uint32_t last_tick = millis();
     for (;;) {
         input_scan();
         int had = 0;
@@ -58,6 +59,15 @@ void kernel_run(void) {
             if (g_depth > 0 && g_stack[g_depth - 1]->on_event) {
                 g_stack[g_depth - 1]->on_event(&ev);
             }
+        }
+        uint32_t now = millis();
+        if (now - last_tick >= 33) {
+            last_tick = now;
+            if (g_depth > 0 && g_stack[g_depth - 1]->on_event) {
+                Event tick = { EV_TICK, BTN_COUNT };
+                g_stack[g_depth - 1]->on_event(&tick);
+            }
+            had = 1;
         }
         if (had) {
             kernel_draw_statusbar(g_title);

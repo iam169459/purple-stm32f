@@ -39,6 +39,15 @@ cc -std=c11 -I. -Itools/preview tools/preview.c engine/gui.c engine/ui.c \
 cd tools/preview && ./preview
 ```
 
+## Games (built-in, no SD card needed)
+
+The firmware ships with three games in the main menu - they work even with the
+SD card lost or removed:
+
+- **DINO** - endless runner. UP to jump the cacti, speed ramps up, OK retries.
+- **SNAKE** - grid snake. OK turns clockwise, UP/DOWN set vertical direction.
+- **PONG** - first to 5 vs the CPU. UP/DOWN move the paddle.
+
 ## Flash
 
 ST-Link: `st-flash write firmware/build/purple.bin 0x8000000`
@@ -46,7 +55,8 @@ DFU: `dfu-util -a 0 -D firmware/build/purple.bin` (hold BOOT0, reset)
 
 ## Plugins
 
-Drop `.dfp` text scripts on the SD card, open FILES, press OK:
+Drop `.dfp` text scripts on the SD card (see `firmware/sd/` for working examples:
+`hello`, `blink`, `wave`, `banner`, `rain`, `bounce`, `pulse`), open FILES, press OK:
 
 ```
 label top

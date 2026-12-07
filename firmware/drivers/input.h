@@ -15,7 +15,8 @@ typedef enum {
     EV_NONE = 0,
     EV_PRESS,
     EV_RELEASE,
-    EV_REPEAT
+    EV_REPEAT,
+    EV_TICK
 } EventType;
 
 typedef struct {
