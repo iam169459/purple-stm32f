@@ -11,11 +11,11 @@
 #define LCD_CS_PORT  GPIOA
 #define LCD_CS_PIN   4
 #define LCD_DC_PORT  GPIOB
-#define LCD_DC_PIN   0
+#define LCD_DC_PIN   1
 #define LCD_RST_PORT GPIOB
-#define LCD_RST_PIN  1
+#define LCD_RST_PIN  0
 #define LCD_BL_PORT  GPIOB
-#define LCD_BL_PIN   10
+#define LCD_BL_PIN   2
 
 static void lcd_cmd(uint8_t c) {
     gpio_clear(LCD_DC_PORT, LCD_DC_PIN);

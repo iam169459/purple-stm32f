@@ -3,6 +3,7 @@
 #include "ui.h"
 #include "storage.h"
 #include "../drivers/input.h"
+#include "../drivers/led.h"
 #include "../src/system.h"
 #include <string.h>
 
@@ -46,6 +47,7 @@ void kernel_run(void) {
     }
     gui_flush();
 
+    unsigned tick_count = 0;
     uint32_t last_tick = millis();
     for (;;) {
         input_scan();
@@ -63,6 +65,8 @@ void kernel_run(void) {
         uint32_t now = millis();
         if (now - last_tick >= 33) {
             last_tick = now;
+            tick_count++;
+            if ((tick_count & 7u) == 0) led_toggle();
             if (g_depth > 0 && g_stack[g_depth - 1]->on_event) {
                 Event tick = { EV_TICK, BTN_COUNT };
                 g_stack[g_depth - 1]->on_event(&tick);

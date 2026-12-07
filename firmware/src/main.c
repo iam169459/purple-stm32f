@@ -5,6 +5,7 @@
 #include "../drivers/spi.h"
 #include "../drivers/input.h"
 #include "../drivers/uart.h"
+#include "../drivers/led.h"
 #include "../engine/kernel.h"
 #include "../engine/gui.h"
 #include "../engine/storage.h"
@@ -19,6 +20,7 @@ int main(void) {
     spi1_init();
     lcd_init();
     lcd_backlight(1);
+    led_init();
     input_init();
     uart_init();
     uart_puts("purple: boot\r\n");

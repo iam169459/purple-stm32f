@@ -50,8 +50,15 @@ SD card lost or removed:
 
 ## Flash
 
-ST-Link: `st-flash write firmware/build/purple.bin 0x8000000`
-DFU: `dfu-util -a 0 -D firmware/build/purple.bin` (hold BOOT0, reset)
+DFU (no ST-Link needed): hold **BOOT0**, press **RESET**, release BOOT0 - the
+WeAct board's built-in bootloader appears as a USB DFU device. Then:
+
+```
+dfu-util -a 0 -D firmware/build/purple.bin
+# then press RESET to boot the firmware
+```
+
+ST-Link alternative: `st-flash write firmware/build/purple.bin 0x8000000`
 
 ## Plugins
 

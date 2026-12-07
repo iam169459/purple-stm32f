@@ -9,8 +9,10 @@ SIZE    := $(CROSS)size
 
 MCUFLAGS := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft
 PANEL_INVERT ?= 0
+STATUS_LED_ACTIVE_LOW ?= 1
 CFLAGS   := $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib \
             -ffunction-sections -fdata-sections -std=c11 -DPANEL_INVERT=$(PANEL_INVERT) \
+            -DSTATUS_LED_ACTIVE_LOW=$(STATUS_LED_ACTIVE_LOW) \
             -Iinclude -Isrc
 LDFLAGS  := $(MCUFLAGS) -T linker/stm32f411.ld -nostartfiles -nostdlib -Wl,--gc-sections \
             -Wl,-Map=$(BUILD)/$(TARGET).map

@@ -9,11 +9,24 @@ MCU: STM32F411CEU6 (Cortex-M4 @ 48 MHz v1, 512 KB flash, 128 KB SRAM), 3.3 V onl
 | VCC | 3.3V | |
 | GND | GND | |
 | CS  | PA4  | |
-| RESET | PB1 | |
-| A0/DC | PB0 | 0 = command, 1 = data |
+| RESET | PB0 | |
+| A0/DC | PB1 | 0 = command, 1 = data |
 | SDA/MOSI | PA7 | SPI1 |
 | SCK  | PA5 | SPI1 |
-| LED/BL | PB10 | high = on |
+| LED/BL | PB2 | high = on |
+
+Matches the common 8-pin ST7735 module wiring (CS/RST/DC/SDA/SCK/LED + power);
+the display has no MISO line, so PA6 stays free for the SD card.
+
+## Status LED (PC13)
+
+PC13 drives the board's onboard LED (or an external LED to 3.3V through a
+resistor). It is active-low by default (onboard LED sinks current) and blinks
+as a heartbeat: one toggle every ~264 ms while the firmware runs.
+
+If your LED is wired active-high (pin -> resistor -> LED -> GND), build with:
+
+    make STATUS_LED_ACTIVE_LOW=0
 
 ## SD card (shared SPI1, separate CS)
 
