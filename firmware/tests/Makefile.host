@@ -1,13 +1,17 @@
 CC ?= cc
 CFLAGS := -Wall -Wextra -Werror -std=c11 -I..
 
-run: test_vm
+run: test_vm test_lcd
 	./test_vm
+	./test_lcd
 
 test_vm: test_vm.c ../engine/pluginvm.c
 	$(CC) $(CFLAGS) test_vm.c ../engine/pluginvm.c -o test_vm
 
+test_lcd: test_lcd.c
+	$(CC) $(CFLAGS) test_lcd.c -o test_lcd
+
 clean:
-	rm -f test_vm
+	rm -f test_vm test_lcd
 
 .PHONY: run clean

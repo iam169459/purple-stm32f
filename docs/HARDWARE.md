@@ -46,3 +46,31 @@ Add 10 k pull-up on MISO if the bus errors when the LCD is unpowered.
 - UART CLI: USART2 PA2=TX, PA3=RX, 115200 8N1
 
 * Conflicts resolved in the M6 hardware rev; buttons migrate to PC13-PC15 + PA0/PA1 free pins.
+
+## Display verification
+
+The init sequence lives in `firmware/drivers/st7735_init.h` as a checkable table
+(`tests/test_lcd` validates it on the host: portrait MADCTL (MV bit clear),
+RGB565 COLMOD, >=120ms SWRESET/SLPOUT delays, DISPON last).
+
+MADCTL is 0x00 (portrait): the framebuffer is 128 wide x 160 tall, streamed
+column-of-rows x-fastest. If your panel shows a transposed image, the MADCTL MV
+bit was set by an older build - rebuild.
+
+Some ST7735 variants (e.g. black-tab B panels) need inverted colors. If white
+shows as black and vice versa, build with:
+
+    make PANEL_INVERT=1
+
+This sends INVON (0x21) after the init sequence.
+
+## On-device self test
+
+Run TEST from the main menu. It walks through:
+
+1. RAM - 4 KB pattern test (0x00/0xFF/0xAA/0x55/0xC3 + address pattern)
+2. DISPLAY - full-screen checkerboard (visually confirms every pixel block)
+3. SD - remounts the card and counts root entries
+4. BUTTONS - press each of UP/DOWN/OK/BACK; boxes fill in as they register
+
+OK advances steps, BACK exits.

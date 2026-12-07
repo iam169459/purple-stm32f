@@ -17,6 +17,7 @@ static const uint8_t* icon_of(int i) {
     if (a == g_list[1]) return icon_folder;
     if (a == g_list[2]) return icon_chip;
     if (a == g_list[3]) return icon_info;
+    if (a == g_list[4]) return icon_chip;
     return icon_chip;
 }
 

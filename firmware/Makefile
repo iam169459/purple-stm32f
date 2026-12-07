@@ -7,8 +7,9 @@ OBJDUMP := $(CROSS)objdump
 SIZE    := $(CROSS)size
 
 MCUFLAGS := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft
+PANEL_INVERT ?= 0
 CFLAGS   := $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib \
-            -ffunction-sections -fdata-sections -std=c11 \
+            -ffunction-sections -fdata-sections -std=c11 -DPANEL_INVERT=$(PANEL_INVERT) \
             -Iinclude -Isrc
 LDFLAGS  := $(MCUFLAGS) -T linker/stm32f411.ld -nostartfiles -nostdlib -Wl,--gc-sections \
             -Wl,-Map=$(BUILD)/$(TARGET).map
@@ -16,10 +17,17 @@ LDFLAGS  := $(MCUFLAGS) -T linker/stm32f411.ld -nostartfiles -nostdlib -Wl,--gc-
 SRCS := $(wildcard src/*.c) $(wildcard drivers/*.c) $(wildcard engine/*.c) $(wildcard apps/*.c)
 OBJS := $(patsubst %.c,$(BUILD)/%.o,$(SRCS))
 
-.PHONY: all clean size test
+.PHONY: all clean size test flags
 all: $(BUILD)/$(TARGET).bin
 
-$(BUILD)/%.o: %.c
+flags:
+
+$(BUILD)/.flags: flags
+	@mkdir -p $(BUILD)
+	@echo "$(CFLAGS)" > $@.tmp
+	@if ! cmp -s $@ $@.tmp; then mv $@.tmp $@; else rm $@.tmp; fi
+
+$(BUILD)/%.o: %.c $(BUILD)/.flags
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 

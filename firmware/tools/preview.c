@@ -25,18 +25,24 @@ void lcd_blit_1bpp(const uint8_t* fb, uint16_t fg, uint16_t bg) {
 }
 
 void delay_ms(uint32_t ms) { (void)ms; }
+uint32_t millis(void) { return 1234; }
 void kernel_start(const App* app) { (void)app; }
 
-static const App fake_apps[4] = {
+#include "../engine/storage.h"
+int storage_mount(void) { return 0; }
+FatStatus storage_list(FatEntry* out, int* count) { (void)out; *count = 0; return FAT_OK; }
+
+static const App fake_apps[5] = {
     { "MAIN", 0, 0, 0 },
     { "FILES", 0, 0, 0 },
     { "GPIO", 0, 0, 0 },
     { "ABOUT", 0, 0, 0 },
+    { "TEST", 0, 0, 0 },
 };
 
 const App* const* app_registry(int* count) {
-    static const App* list[4] = { &fake_apps[0], &fake_apps[1], &fake_apps[2], &fake_apps[3] };
-    *count = 4;
+    static const App* list[5] = { &fake_apps[0], &fake_apps[1], &fake_apps[2], &fake_apps[3], &fake_apps[4] };
+    *count = 5;
     return list;
 }
 
@@ -52,6 +58,14 @@ const App* const* app_registry(int* count) {
 #define on_enter about_on_enter
 #define on_event about_on_event
 #include "../apps/about.c"
+#undef draw
+#undef on_enter
+#undef on_event
+
+#define draw selftest_draw
+#define on_enter selftest_on_enter
+#define on_event selftest_on_event
+#include "../apps/selftest.c"
 #undef draw
 #undef on_enter
 #undef on_event
@@ -83,6 +97,23 @@ int main(void) {
     ui_statusbar("ABOUT", &st);
     gui_flush();
     save("about");
+
+    selftest_on_enter();
+    ui_statusbar("TEST", &st);
+    gui_flush();
+    save("selftest_ram");
+
+    Event ev = { EV_PRESS, BTN_OK };
+    selftest_on_event(&ev);
+    ui_statusbar("TEST", &st);
+    gui_flush();
+    save("selftest_display");
+
+    selftest_on_event(&ev);
+    selftest_on_event(&ev);
+    ui_statusbar("TEST", &st);
+    gui_flush();
+    save("selftest_buttons");
 
     splash_run();
     save("splash");

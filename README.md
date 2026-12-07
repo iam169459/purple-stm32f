@@ -21,6 +21,15 @@ cd firmware && make
 # firmware/build/purple.bin
 ```
 
+If the panel shows inverted colors (common on black-tab ST7735 variants):
+
+```sh
+cd firmware && make clean && make PANEL_INVERT=1
+```
+
+After flashing, run **TEST** from the main menu to verify RAM, display,
+SD card and all 4 buttons on-device.
+
 Host-side plugin VM tests + screen previews (renders the real GUI code to PNG):
 
 ```sh

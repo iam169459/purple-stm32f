@@ -4,12 +4,14 @@ extern const App app_menu;
 extern const App app_files;
 extern const App app_gpio;
 extern const App app_about;
+extern const App app_selftest;
 
 const App* const g_apps[] = {
     &app_menu,
     &app_files,
     &app_gpio,
     &app_about,
+    &app_selftest,
 };
 
 const App* const* app_registry(int* count) {

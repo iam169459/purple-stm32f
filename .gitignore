@@ -1,6 +1,7 @@
 firmware/build/
 firmware/tests/test_vm
 firmware/tests/test_vm_asan
+firmware/tests/test_lcd
 *.o
 firmware/tools/preview/preview
 firmware/tools/preview/*.pbm

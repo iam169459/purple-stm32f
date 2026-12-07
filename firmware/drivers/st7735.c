@@ -1,6 +1,11 @@
 #include "../include/stm32f411.h"
 #include "st7735.h"
 #include "spi.h"
+#include "st7735_init.h"
+
+#ifndef PANEL_INVERT
+#define PANEL_INVERT 0
+#endif
 #include "../src/system.h"
 
 #define LCD_CS_PORT  GPIOA
@@ -41,37 +46,16 @@ void lcd_init(void) {
     lcd_rst(1);
     delay_ms(120);
 
-    lcd_cmd(0x01);
-    delay_ms(150);
-    lcd_cmd(0x11);
-    delay_ms(120);
-    lcd_cmd(0x3A);
-    lcd_data(0x05);
-    lcd_cmd(0x36);
-    lcd_data(0x60);
-    lcd_cmd(0xC0);
-    lcd_data(0x0A);
-    lcd_data(0x02);
-    lcd_cmd(0xC1);
-    lcd_data(0x02);
-    lcd_cmd(0xC5);
-    lcd_data(0x2B);
-    lcd_data(0x2E);
-    lcd_cmd(0xC7);
-    lcd_data(0x40);
-    lcd_cmd(0x2A);
-    lcd_data(0x00);
-    lcd_data(0x00);
-    lcd_data(0x00);
-    lcd_data(0x7F);
-    lcd_cmd(0x2B);
-    lcd_data(0x00);
-    lcd_data(0x00);
-    lcd_data(0x00);
-    lcd_data(0x9F);
-    lcd_cmd(0x29);
+    for (unsigned i = 0; i < ST7735_INIT_SEQ_LEN; i++) {
+        const st7735_cmd_t* c = &st7735_init_seq[i];
+        lcd_cmd(c->cmd);
+        for (unsigned j = 0; j < c->len; j++) lcd_data(c->data[j]);
+        if (c->delay_ms) delay_ms(c->delay_ms);
+    }
+#if PANEL_INVERT
+    lcd_cmd(ST7735_INVON);
+#endif
 }
-
 void lcd_set_window(int x0, int y0, int x1, int y1) {
     lcd_cmd(0x2A);
     lcd_data((uint8_t)(x0 >> 8));
