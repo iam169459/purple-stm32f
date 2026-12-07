@@ -34,10 +34,15 @@ Expected output contains:
 
 ## 2. Verify the download actually lands
 
-    dfu-util -a 0 -D ledtest.bin -v
+    dfu-util -a 0 -D ledtest.bin -v --dfuse-address 0x08000000
 
 Expect `File contains 484 bytes` and `Download to device ... done`, with no
-error lines. Then:
+error lines.
+
+On DfuSe bootloaders (all STM32F4 ROM bootloaders) the `--dfuse-address
+0x08000000` option is **required** for raw .bin files. Without it dfu-util
+aborts with "Only DfuSe file version 1.1a is supported" and nothing is
+written - the most common cause of an apparently dead board. Then:
 
 1. Put BOOT0 back to **0**.
 2. Press RESET (a full unplug/replug is even safer).
@@ -51,7 +56,7 @@ error lines. Then:
 
 After a successful download, read the flash back through DFU and compare:
 
-    dfu-util -a 0 -U readback.bin
+    dfu-util -a 0 -U readback.bin --dfuse-address 0x08000000
     fc /b ledtest.bin readback.bin        (Windows)
     cmp ledtest.bin readback.bin          (Linux/mac)
 

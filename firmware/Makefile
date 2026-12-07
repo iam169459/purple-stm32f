@@ -65,10 +65,10 @@ clean:
 	rm -rf $(BUILD)
 
 dfu: $(BUILD)/$(TARGET).bin
-	dfu-util -a 0 -D $(BUILD)/$(TARGET).bin
+	dfu-util -a 0 -D $(BUILD)/$(TARGET).bin --dfuse-address 0x08000000
 
 dfu-ledtest: $(BUILD)/ledtest.bin
-	dfu-util -a 0 -D $(BUILD)/ledtest.bin
+	dfu-util -a 0 -D $(BUILD)/ledtest.bin --dfuse-address 0x08000000
 
 release-artifacts: all ledtest
 	@mkdir -p ../release

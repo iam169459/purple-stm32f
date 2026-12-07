@@ -78,9 +78,13 @@ DFU (no ST-Link needed): hold **BOOT0**, press **RESET**, release BOOT0 - the
 WeAct board's built-in bootloader appears as a USB DFU device. Then:
 
 ```
-dfu-util -a 0 -D firmware/build/purple.bin
-# then press RESET to boot the firmware
+dfu-util -a 0 -D firmware/build/board-<board>/purple.bin --dfuse-address 0x08000000
+# BOOT0 back to 0, then RESET to boot the firmware
 ```
+
+`--dfuse-address` is required: the ST ROM bootloader is a DfuSe device and
+refuses raw binaries without it (dfu-util errors with "Only DfuSe file
+version 1.1a is supported").
 
 ST-Link alternative: `st-flash write firmware/build/purple.bin 0x8000000`
 
