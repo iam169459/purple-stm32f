@@ -22,6 +22,7 @@ jobs:
           make pinprobe
           make allpins
           make uartblink
+          make fresh
       - name: Build firmware (f401)
         working-directory: firmware
         run: |
@@ -30,6 +31,7 @@ jobs:
           make BOARD=stm32f401 pinprobe
           make BOARD=stm32f401 allpins
           make BOARD=stm32f401 uartblink
+          make BOARD=stm32f401 fresh
       - name: Size report
         working-directory: firmware
         run: make size
@@ -44,6 +46,7 @@ jobs:
             firmware/build/board-*/pinprobe.bin
             firmware/build/board-*/allpins.bin
             firmware/build/board-*/uartblink.bin
+            firmware/build/board-*/fresh.bin
 
   tests:
     runs-on: ubuntu-latest

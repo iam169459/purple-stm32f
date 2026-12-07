@@ -51,7 +51,7 @@ size: $(BUILD)/$(TARGET).elf
 test:
 	cd tests && $(MAKE) -f Makefile.host run
 
-.PHONY: ledtest pinprobe allpins uartblink
+.PHONY: ledtest pinprobe allpins uartblink fresh
 ledtest: $(BUILD)/ledtest.bin
 
 pinprobe: $(BUILD)/pinprobe.bin
@@ -59,6 +59,8 @@ pinprobe: $(BUILD)/pinprobe.bin
 allpins: $(BUILD)/allpins.bin
 
 uartblink: $(BUILD)/uartblink.bin
+
+fresh: $(BUILD)/fresh.bin
 
 $(BUILD)/ledtest.bin: ledtest/ledtest.c src/startup.c linker/$(BOARD).ld
 	@mkdir -p $(BUILD)
@@ -88,6 +90,12 @@ $(BUILD)/uartblink.bin: ledtest/uartblink.c src/startup.c linker/$(BOARD).ld
 	$(CC) $(LDFLAGS) $(BUILD)/uartblink_start.o $(BUILD)/uartblink_app.o -o $(BUILD)/uartblink.elf
 	$(OBJCOPY) -O binary $(BUILD)/uartblink.elf $@
 
+$(BUILD)/fresh.bin: fresh/fresh.c linker/$(BOARD).ld
+	@mkdir -p $(BUILD)
+	$(CC) $(MCUFLAGS) -O2 -Wall -Wextra -Werror -ffreestanding -nostdlib -std=c11 -c fresh/fresh.c -o $(BUILD)/fresh_app.o
+	$(CC) $(LDFLAGS) $(BUILD)/fresh_app.o -o $(BUILD)/fresh.elf
+	$(OBJCOPY) -O binary $(BUILD)/fresh.elf $@
+
 clean:
 	rm -rf $(BUILD)
 
@@ -97,7 +105,7 @@ dfu: $(BUILD)/$(TARGET).bin
 dfu-ledtest: $(BUILD)/ledtest.bin
 	dfu-util -a 0 -D $(BUILD)/ledtest.bin --dfuse-address 0x08000000
 
-release-artifacts: all ledtest pinprobe allpins uartblink
+release-artifacts: all ledtest pinprobe allpins uartblink fresh
 	@mkdir -p ../release
 	cp $(BUILD)/$(TARGET).bin ../release/$(TARGET)-$(BOARD).bin
 	cp $(BUILD)/$(TARGET).hex ../release/$(TARGET)-$(BOARD).hex
@@ -106,3 +114,4 @@ release-artifacts: all ledtest pinprobe allpins uartblink
 	cp $(BUILD)/pinprobe.bin ../release/pinprobe-$(BOARD).bin
 	cp $(BUILD)/allpins.bin ../release/allpins-$(BOARD).bin
 	cp $(BUILD)/uartblink.bin ../release/uartblink-$(BOARD).bin
+	cp $(BUILD)/fresh.bin ../release/fresh-$(BOARD).bin

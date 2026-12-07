@@ -142,6 +142,27 @@ lines on USART2 PA2 at 115200 8N1. If you have a USB-UART adapter
 `PURPLE` scrolling = execution proven with zero reliance on LEDs or the
 display. Exit screen with Ctrl-A then K.
 
+## 3e. fresh.bin - from-scratch display bring-up
+
+`make fresh` builds a single self-contained file (`fresh/fresh.c`) with no
+dependency on any driver, startup code or kernel: raw register writes only,
+HSI 16 MHz (no PLL), no interrupts. It blinks the PC13 LED 3 times at boot,
+then cycles the whole display red -> green -> blue -> white forever, toggling
+PC13 on every color change.
+
+    dfu-util -a 0 -D fresh-<board>.bin -v --dfuse-address 0x08000000
+
+Then BOOT0=0, full power cycle, and watch for at least 5 seconds (each fill
+takes under a second at 2 MHz SPI).
+
+- **3 boot blinks, then color cycling**: everything works; move on to the
+  full firmware.
+- **3 boot blinks, dark display**: the CPU runs, the display wiring or panel
+  variant is wrong - check every wire, try `INVOFF` vs `INVON`, try swapping
+  BL to 3.3 V directly.
+- **No boot blinks**: code is not executing at all - back to section 3c-1
+  (checksum read-back) and check NRST/BOOT0/who is being watched.
+
 ## 4. Verify the files you downloaded
 
 sha256 checksums of the release artifacts are in `release/README.md`.
