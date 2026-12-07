@@ -1,0 +1,10 @@
+# hello.dfp - first plugin: draws on screen
+clear
+rect 0 16 127 30
+text 4 20 "hello from sd!"
+text 4 40 "this script runs from"
+text 4 52 "the plugin vm"
+text 4 64 "press BACK to stop"
+flush
+delay 1000
+end

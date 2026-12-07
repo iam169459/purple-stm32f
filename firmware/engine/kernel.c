@@ -1,0 +1,65 @@
+#include "kernel.h"
+#include "gui.h"
+#include "../drivers/input.h"
+#include "../src/system.h"
+#include <string.h>
+
+#define MAX_DEPTH 3
+
+static const App* g_stack[MAX_DEPTH];
+static int g_depth;
+static const char* g_title;
+
+void kernel_start(const App* app) {
+    if (g_depth >= MAX_DEPTH) return;
+    g_stack[g_depth++] = app;
+    g_title = app->name;
+    if (app->on_enter) app->on_enter();
+}
+
+void kernel_stop(void) {
+    if (g_depth <= 1) return;
+    const App* app = g_stack[--g_depth];
+    if (app->on_exit) app->on_exit();
+    gui_clear();
+    const App* parent = g_stack[g_depth - 1];
+    g_title = parent->name;
+    if (parent->on_enter) parent->on_enter();
+}
+
+int kernel_depth(void) { return g_depth; }
+
+void kernel_draw_statusbar(const char* title) {
+    gui_fill_rect(0, 0, GUI_W - 1, 10);
+    gui_text_inv(2, 2, title ? title : "");
+    gui_hline(0, GUI_W - 1, 11);
+}
+
+void kernel_run(void) {
+    Event ev;
+    gui_offscreen_begin();
+    if (g_depth > 0) {
+        kernel_draw_statusbar(g_title);
+    }
+    gui_flush();
+
+    for (;;) {
+        input_scan();
+        int had = 0;
+        while (input_pop(&ev)) {
+            had = 1;
+            if (ev.type == EV_PRESS && ev.button == BTN_BACK && g_depth > 1) {
+                kernel_stop();
+                continue;
+            }
+            if (g_depth > 0 && g_stack[g_depth - 1]->on_event) {
+                g_stack[g_depth - 1]->on_event(&ev);
+            }
+        }
+        if (had) {
+            kernel_draw_statusbar(g_title);
+            gui_flush();
+        }
+        __asm volatile("wfi");
+    }
+}

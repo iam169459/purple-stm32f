@@ -1,0 +1,4 @@
+firmware/build/
+firmware/tests/test_vm
+firmware/tests/test_vm_asan
+*.o

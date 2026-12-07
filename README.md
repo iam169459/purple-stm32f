@@ -1,0 +1,49 @@
+# purple-stm32f
+
+A Flipper Zero-style handheld multi-tool on the WeAct Purple **STM32F411CEU6** board:
+1.8" ST7735 TFT, 4 buttons, SD card with user-run plugin scripts.
+
+```
+ 4 buttons  --->  input driver ---> events ---> kernel (app stack) ---> apps
+ ST7735 LCD  <---  gui (1bpp fb)  <-------------------------/
+ SD (SPI)    <---  fat16/32 reader ---> files app + .dfp plugin VM
+```
+
+- Architecture + roadmap: [docs/PLAN.md](docs/PLAN.md)
+- Wiring/pinout: [docs/HARDWARE.md](docs/HARDWARE.md)
+
+## Build
+
+```sh
+sudo apt install gcc-arm-none-eabi
+cd firmware && make
+# firmware/build/purple.bin
+```
+
+Host-side plugin VM tests:
+
+```sh
+cd firmware/tests && make -f Makefile.host run
+```
+
+## Flash
+
+ST-Link: `st-flash write firmware/build/purple.bin 0x8000000`
+DFU: `dfu-util -a 0 -D firmware/build/purple.bin` (hold BOOT0, reset)
+
+## Plugins
+
+Drop `.dfp` text scripts on the SD card, open FILES, press OK:
+
+```
+label top
+backlight 1
+delay 100
+backlight 0
+delay 400
+goto top
+```
+
+Commands: `clear`, `text x y "s"`, `pixel x y`, `rect x0 y0 x1 y1`, `line x1 y1 x2 y2`,
+`flush`, `delay ms`, `backlight 0|1`, `gpio_write Pn v`, `gpio_read Pn`,
+`if $r == n goto label`, `label name`, `goto name`, `end`.

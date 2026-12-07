@@ -1,0 +1,10 @@
+# blink.dfp - blink backlight + PA1 led
+# stop with BACK button
+label top
+backlight 1
+gpio_write A1 1
+delay 100
+backlight 0
+gpio_write A1 0
+delay 400
+goto top

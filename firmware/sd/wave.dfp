@@ -1,0 +1,10 @@
+# wave.dfp - simple sine-ish animation
+label top
+clear
+rect 0 80 127 82
+pixel 20 40
+line 0 120 127 60
+text 4 16 "wave demo"
+flush
+delay 100
+goto top

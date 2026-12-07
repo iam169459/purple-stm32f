@@ -1,0 +1,18 @@
+#include "../engine/app.h"
+
+extern const App app_menu;
+extern const App app_files;
+extern const App app_gpio;
+extern const App app_about;
+
+const App* const g_apps[] = {
+    &app_menu,
+    &app_files,
+    &app_gpio,
+    &app_about,
+};
+
+const App* const* app_registry(int* count) {
+    *count = (int)(sizeof(g_apps) / sizeof(g_apps[0]));
+    return g_apps;
+}
