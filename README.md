@@ -43,6 +43,17 @@ cc -std=c11 -I. -Itools/preview tools/preview.c engine/gui.c engine/ui.c \
 cd tools/preview && ./preview
 ```
 
+## Browser workbench
+
+`firmware/workbench` is a local, dependency-free browser GUI for experimenting with virtual modules. Drag module headers to arrange the board, drag between ports to add wires, and use the right sidebar for simulated battery, voltage, current, power, CPU temperature, and fault states.
+
+```sh
+cd firmware/workbench
+make run
+```
+
+Open `http://127.0.0.1:8765` in a Mac browser. The server binds only to loopback. `make test` runs the server tests. If `firmware/fullsim` is present, the firmware preview uses its real captured frames; otherwise a built-in demo panel is shown. Telemetry is simulated and is not a physical measurement.
+
 Full bring-up debugging: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 
 ## LED boot stages (isolate flash vs hardware)

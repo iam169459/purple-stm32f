@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purple Workbench</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Purple Workbench</h1>
+      <p>STM32F401 · ST7735 · virtual hardware</p>
+    </div>
+    <div id="global-status" class="status-pill ok">SYSTEM OK</div>
+  </header>
+
+  <main class="app-layout">
+    <section class="workspace">
+      <div class="toolbar">
+        <div class="tool-group">
+          <button id="select-tool" class="tool active" type="button">Select</button>
+          <button id="wire-tool" class="tool" type="button">Wire</button>
+          <button id="delete-wire" class="tool" type="button" disabled>Delete wire</button>
+        </div>
+        <div class="tool-group">
+          <button id="reset-layout" type="button">Reset layout</button>
+          <button id="run-firmware" class="primary" type="button">Run firmware</button>
+        </div>
+      </div>
+
+      <div id="canvas" class="canvas">
+        <svg id="wires" aria-label="Module wires"></svg>
+        <div id="modules"></div>
+      </div>
+      <p class="hint">Drag module headers to move them. Choose Wire, then drag from one port to another. Click a wire to select it.</p>
+    </section>
+
+    <aside class="sidebar">
+      <section class="panel">
+        <h2>Live telemetry</h2>
+        <div class="telemetry-grid">
+          <div class="metric"><span>Battery</span><strong id="battery">100%</strong></div>
+          <div class="metric"><span>Voltage</span><strong id="voltage">3.30 V</strong></div>
+          <div class="metric"><span>Current</span><strong id="current">0.060 A</strong></div>
+          <div class="metric"><span>Power</span><strong id="power">0.20 W</strong></div>
+          <div class="metric"><span>CPU temp</span><strong id="temperature">32 °C</strong></div>
+          <div class="metric"><span>Display</span><strong id="display-state">NO SIGNAL</strong></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Firmware preview</h2>
+        <div class="frame-tabs">
+          <button type="button" data-frame="boot">Boot</button>
+          <button type="button" data-frame="menu" class="active">Menu</button>
+          <button type="button" data-frame="files">FILES</button>
+          <button type="button" data-frame="final">Final</button>
+        </div>
+        <div class="panel-frame">
+          <img id="panel-preview" alt="Emulated 128 by 160 display">
+          <div id="panel-placeholder">Run firmware to load a frame</div>
+        </div>
+        <p id="firmware-status" class="muted">Standalone demo panel</p>
+      </section>
+
+      <section class="panel">
+        <h2>Fault simulation</h2>
+        <div id="fault-banner" class="fault-banner hidden" role="alert"></div>
+        <div class="button-row">
+          <button id="overcurrent" type="button">Overcurrent</button>
+          <button id="overtemperature" type="button">Overtemperature</button>
+          <button id="clear-fault" type="button">Clear</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer>Simulation only — telemetry is estimated, not a physical measurement.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
