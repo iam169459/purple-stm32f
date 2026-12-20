@@ -43,6 +43,18 @@ cc -std=c11 -I. -Itools/preview tools/preview.c engine/gui.c engine/ui.c \
 cd tools/preview && ./preview
 ```
 
+## Full firmware simulator
+
+`firmware/fullsim` runs the real firmware main, kernel, apps, input driver, LED driver, and ST7735 driver on the host. It emulates GPIO/SPI1, virtual buttons, UART output, and an in-memory SD card, and captures the emulated 128x160 panel to PPM images.
+
+```sh
+cd firmware/fullsim
+make test
+make run
+```
+
+The simulation script returns from ABOUT to MAIN, opens FILES, and returns to MAIN. `make test` checks the captured boot, menu, FILES, and final frames. This is host-native firmware execution, not cycle-accurate Cortex-M4 emulation; the SD card is virtual at the storage API level and electrical timing is not modeled.
+
 Full bring-up debugging: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 
 ## LED boot stages (isolate flash vs hardware)

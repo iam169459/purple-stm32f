@@ -6,3 +6,5 @@ firmware/tests/test_lcd
 firmware/tools/preview/preview
 firmware/tools/preview/*.pbm
 firmware/tools/preview/*.png
+firmware/fullsim/purple-firmware-sim
+firmware/fullsim/out/

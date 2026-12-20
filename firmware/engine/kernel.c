@@ -7,6 +7,13 @@
 #include "../src/system.h"
 #include <string.h>
 
+#ifdef SIMULATION
+#include "../fullsim/sim_firmware.h"
+#ifndef SIM_KERNEL_ITERATIONS
+#define SIM_KERNEL_ITERATIONS 300
+#endif
+#endif
+
 #define MAX_DEPTH 3
 
 static const App* g_stack[MAX_DEPTH];
@@ -49,7 +56,12 @@ void kernel_run(void) {
 
     unsigned tick_count = 0;
     uint32_t last_tick = millis();
+#ifdef SIMULATION
+    for (unsigned sim_iter = 0; sim_iter < SIM_KERNEL_ITERATIONS; sim_iter++) {
+        sim_firmware_iteration(sim_iter);
+#else
     for (;;) {
+#endif
         input_scan();
         int had = 0;
         while (input_pop(&ev)) {
