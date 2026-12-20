@@ -43,6 +43,18 @@ cc -std=c11 -I. -Itools/preview tools/preview.c engine/gui.c engine/ui.c \
 cd tools/preview && ./preview
 ```
 
+## Hardware-free display simulator
+
+`firmware/sim` runs the real ST7735 driver and GUI code through emulated GPIO/SPI1 and a 128x160 RGB565 panel model. It renders the menu, self-test, games, and splash screens to PPM images.
+
+```sh
+cd firmware/sim
+make test
+make demo
+```
+
+`make test` runs automated checks. `make demo` writes frames to `firmware/sim/out/`. The simulator covers the display path, not the Cortex-M4 CPU, SD card, or electrical timing.
+
 Full bring-up debugging: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 
 ## LED boot stages (isolate flash vs hardware)
